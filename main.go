@@ -38,6 +38,11 @@ func main() {
 		throwError("Invalid amount: ", "it looks your parameter isn't a valid number.")
 	}
 
+	if givenCurrency == "" {
+		throwError("Invalid currency: provide one of the available currencies.")
+	}
+	givenCurrency = strings.ToUpper(givenCurrency)
+
 	file, err := os.ReadFile("rates.json")
 	if err != nil {
 		throwError("Could not read rates file.")
@@ -48,10 +53,10 @@ func main() {
 		throwError("Something went wrong while parsing rates file.")
 	}
 
-	rate, ok := ratesData.Rates[strings.ToUpper(givenCurrency)]
+	rate, ok := ratesData.Rates[givenCurrency]
 	if !ok {
-		keys := slices.Collect(maps.Keys(ratesData.Rates))
-		throwError("Currency not available, try one of these: ", strings.Join(keys, ", "))
+		availableCurrencies := slices.Collect(maps.Keys(ratesData.Rates))
+		throwError("Currency not available, try one of these: ", strings.Join(availableCurrencies, ", "))
 	}
 
 	convertedAmount := float32(amount) * rate
